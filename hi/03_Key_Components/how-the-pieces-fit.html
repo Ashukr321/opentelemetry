@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>सारे हिस्से साथ कैसे काम करते हैं</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:20px;background:#0b1020;color:#e8eaf2;font:15px/1.5 system-ui,sans-serif}button{font:inherit;color:inherit;background:#161d33;border:1px solid #33406b;border-radius:10px;padding:8px 14px;cursor:pointer}button:hover{border-color:#f5a800}button[aria-pressed=true]{border-color:#f5a800;background:#2a2410;color:#ffc94d}button:focus-visible{outline:2px solid #f5a800;outline-offset:2px}.bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.panel{background:#121930;border:1px solid #2a3558;border-radius:12px;padding:16px}h1{font-size:18px;margin:0 0 6px}p{margin:0 0 14px;color:#aab3d0}pre{margin:0;white-space:pre-wrap;font:13px/1.6 ui-monospace,Consolas,monospace}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.map{display:grid;grid-template-columns:1.2fr 40px 1fr 40px 1fr;align-items:center;gap:8px;margin-bottom:16px}
+.app{border:1px dashed #44527f;border-radius:14px;padding:12px;display:grid;gap:8px}.app small,.out small{color:#aab3d0}
+.map button{width:100%;padding:14px 10px;font-weight:600}.arrow{text-align:center;color:#8792b8;font-size:22px}.out{display:grid;gap:6px}
+.out div{border:1px solid #33406b;border-radius:8px;padding:6px 10px;font-size:14px}
+@media(max-width:640px){.map{grid-template-columns:1fr}.arrow{transform:rotate(90deg)}}
+</style>
+</head>
+<body>
+<h1>सारे हिस्से साथ कैसे काम करते हैं</h1>
+<p>कोई हिस्सा चुनें और देखें कि वह क्या करता है।</p>
+<div class="map">
+  <div class="app"><small>आपका application</small><button data-k="api">API</button><button data-k="sdk">SDK</button><button data-k="auto">Auto-instrumentation</button></div>
+  <div class="arrow" aria-hidden="true">→</div>
+  <div class="app"><button data-k="otlp">OTLP</button><button data-k="col">Collector</button></div>
+  <div class="arrow" aria-hidden="true">→</div>
+  <div class="out"><small>एक या ज़्यादा backends</small><div>Metrics: Prometheus</div><div>APM: Datadog</div><div>Logs: ELK</div><div>Cloud: AWS, Azure</div></div>
+</div>
+<div class="panel" aria-live="polite"><h1 id="t"></h1><p id="d"></p><pre id="c"></pre></div>
+<script>
+const parts={api:["API: recipe card","वे commands जिनसे आपका code बताता है कि क्या नापना है। पीछे SDK न हो तो यह कुछ नहीं करता, इसलिए libraries के अंदर सुरक्षित है।",'span.setAttribute("app.cart.items", 3);'],sdk:["SDK: chef","असली काम करने वाला code। यह spans बनाता है, sampling करता है, batch बनाता है और भेजता है।","new NodeSDK({ instrumentations: [...] }).start();"],auto:["Auto-instrumentation: smart coffee machine","HTTP, database और messaging libraries से अपने आप जुड़ जाती है। आपके business के कदम यह नहीं जान सकती।","node --require @opentelemetry/auto-instrumentations-node/register app.js"],otlp:["OTLP: standard लिफ़ाफ़ा","वह format जिसमें SDKs, Collectors और backends एक-दूसरे को data भेजते हैं।","gRPC  -> port 4317\nHTTP  -> port 4318"],col:["Collector: smart router","एक अलग service जो data लेती है, उसे छाँटती है, जानकारी जोड़ती है और एक या ज़्यादा backends को भेजती है।","receivers -> processors -> exporters"]};
+const btns=[...document.querySelectorAll("[data-k]")];
+function pick(k){["t","d","c"].forEach((id,i)=>document.getElementById(id).textContent=parts[k][i]);btns.forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k))}
+btns.forEach(b=>b.onclick=()=>pick(b.dataset.k));pick("api");
+</script>
+</body>
+</html>

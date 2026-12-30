@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>तय सीमा और सीखा हुआ स्तर</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:20px;background:#0b1020;color:#e8eaf2;font:15px/1.5 system-ui,sans-serif}button{font:inherit;color:inherit;background:#161d33;border:1px solid #33406b;border-radius:10px;padding:8px 14px;cursor:pointer}button:hover{border-color:#f5a800}button[aria-pressed=true]{border-color:#f5a800;background:#2a2410;color:#ffc94d}button:focus-visible{outline:2px solid #f5a800;outline-offset:2px}.bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.panel{background:#121930;border:1px solid #2a3558;border-radius:12px;padding:16px}h1{font-size:18px;margin:0 0 6px}p{margin:0 0 14px;color:#aab3d0}pre{margin:0;white-space:pre-wrap;font:13px/1.6 ui-monospace,Consolas,monospace}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+svg{width:100%;height:auto;display:block}.key{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:#c6cce2;margin:10px 0 14px}.key i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+</style>
+</head>
+<body>
+<h1>तय सीमा या सीखा हुआ स्तर?</h1>
+<p>24 घंटे में हर मिनट की requests (नकली data)। सुबह 04:00 बजे कुछ अजीब होता है। कौन-सा तरीका इसे पकड़ता है?</p>
+<div class="bar"><button id="fixed">तय सीमा (fixed threshold)</button><button id="learned">सीखा हुआ स्तर (learned baseline)</button></div>
+<div class="panel"><svg id="s" viewBox="0 0 720 300" role="img" aria-label="दिन भर की requests का line chart, जिसमें सुबह 4 बजे असामान्य उछाल है"></svg></div>
+<div class="key"><span><i style="background:#5aa9ff"></i>Requests</span><span><i style="background:#f5a800"></i><span id="kl"></span></span><span><i style="background:#ff6b6b"></i>Alert आया</span></div>
+<div class="panel" id="msg" aria-live="polite"></div>
+<script>
+const normal=h=>500+450*Math.sin((h-9)/24*2*Math.PI),pts=[];
+for(let i=0;i<=96;i++){const h=i/4,w=Math.sin(i*7.3)*25;pts.push({h,n:normal(h),v:normal(h)+w+(h>=3.5&&h<=4.75?520:0)})}
+const X=h=>50+h/24*650,Y=v=>260-v/1200*235,$=id=>document.getElementById(id);
+const line=(k,f=x=>x)=>pts.map((p,i)=>(i?"L":"M")+X(p.h).toFixed(1)+" "+Y(f(p[k])).toFixed(1)).join("");
+function draw(m){
+  const fixed=m==="fixed",hit=p=>fixed?p.v>1100:Math.abs(p.v-p.n)>150,hits=pts.filter(hit);
+  let o="";
+  for(const v of [0,400,800,1200])o+=`<path d="M50 ${Y(v)}H700" stroke="#26304f"/><text x="42" y="${Y(v)+4}" fill="#aab3d0" font-size="12" text-anchor="end">${v}</text>`;
+  for(const h of [0,4,8,12,16,20,24])o+=`<text x="${X(h)}" y="284" fill="#aab3d0" font-size="12" text-anchor="middle">${String(h).padStart(2,"0")}:00</text>`;
+  o+=fixed?`<path d="M50 ${Y(1100)}H700" stroke="#f5a800" stroke-width="2" stroke-dasharray="6 5"/>`:`<path d="${line("n",v=>v+150)}${pts.slice().reverse().map(p=>"L"+X(p.h).toFixed(1)+" "+Y(Math.max(0,p.n-150)).toFixed(1)).join("")}Z" fill="#f5a80033" stroke="#f5a800" stroke-width="1"/>`;
+  o+=`<path d="${line("v")}" fill="none" stroke="#5aa9ff" stroke-width="2.5"/>`+hits.map(p=>`<circle cx="${X(p.h)}" cy="${Y(p.v)}" r="5" fill="#ff6b6b"/>`).join("");
+  $("s").innerHTML=o;$("kl").textContent=fixed?"सीमा: 1,100":"सामान्य दायरा";
+  $("msg").textContent=fixed?"कोई alert नहीं। 04:00 बजे traffic 1,100 तक पहुँचता ही नहीं, इसलिए तय नियम इसे नहीं पकड़ता। सीमा घटाएँगे तो हर दोपहर alert आएगा।":"Alert आया। दोपहर में इतना traffic सामान्य होता, पर 04:00 बजे यह सामान्य दायरे से बहुत ऊपर है।";
+  for(const k of ["fixed","learned"])$(k).setAttribute("aria-pressed",k===m);
+}
+$("fixed").onclick=()=>draw("fixed");$("learned").onclick=()=>draw("learned");draw("fixed");
+</script>
+</body>
+</html>

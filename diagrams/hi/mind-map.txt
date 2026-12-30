@@ -1,0 +1,9 @@
+title: इन notes का नक्शा
+center: OpenTelemetry
+1. परिचय: यह क्या है और क्यों -> /hi/docs/introduction
+2. मूल बातें: traces, metrics, logs -> /hi/docs/core-concepts
+3. मुख्य हिस्से: SDK, Collector, OTLP -> /hi/docs/key-components
+4. खुद करके सीखें: खुद trace करें -> /hi/docs/hands-on
+5. असली उदाहरण: team की तरह debug करें -> /hi/docs/real-world-scenarios
+6. AI और OpenTelemetry: दोनों का साथ -> /hi/docs/ai-and-opentelemetry
+7. संदर्भ: शब्द और इंटरव्यू -> /hi/docs/reference

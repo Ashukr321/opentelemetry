@@ -1,0 +1,4 @@
+title: The three parts of a Collector pipeline
+Receivers: get data
+Processors: change it
+Exporters: send it on

@@ -1,0 +1,4 @@
+title: Collector pipeline के तीन हिस्से
+Receivers: data लेते हैं
+Processors: उसे बदलते हैं
+Exporters: आगे भेजते हैं

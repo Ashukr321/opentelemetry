@@ -1,0 +1,9 @@
+title: Map of these notes
+center: OpenTelemetry
+1. Introduction: what it is and why -> /docs/introduction
+2. Core Concepts: traces, metrics, logs -> /docs/core-concepts
+3. Key Components: SDK, Collector, OTLP -> /docs/key-components
+4. Hands On: trace it yourself -> /docs/hands-on
+5. Real World Scenarios: debug like a team -> /docs/real-world-scenarios
+6. AI and OpenTelemetry: AI for and with OTel -> /docs/ai-and-opentelemetry
+7. Reference: terms and interviews -> /docs/reference

@@ -1,0 +1,7 @@
+title: SDK span को कैसे सँभालता है
+Span शुरू
+Sampler: रखें या छोड़ें
+Span ख़त्म
+Span processor: batch बनाता है
+---
+Exporter: OTLP से भेजता है

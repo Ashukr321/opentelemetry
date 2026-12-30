@@ -1,0 +1,4 @@
+title: What you will build in Lab 2
+Order + payment: your services
+Collector: filters, hashes
+Jaeger: shows traces

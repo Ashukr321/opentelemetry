@@ -1,0 +1,7 @@
+title: How the SDK handles a span
+Span starts
+Sampler: keep or drop
+Span ends
+Span processor: batches spans
+---
+Exporter: sends over OTLP

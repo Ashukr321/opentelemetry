@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Telemetry कैसे चलती है</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:20px;background:#0b1020;color:#e8eaf2;font:15px/1.5 system-ui,sans-serif}button{font:inherit;color:inherit;background:#161d33;border:1px solid #33406b;border-radius:10px;padding:8px 14px;cursor:pointer}button:hover{border-color:#f5a800}button[aria-pressed=true]{border-color:#f5a800;background:#2a2410;color:#ffc94d}button:focus-visible{outline:2px solid #f5a800;outline-offset:2px}.bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.panel{background:#121930;border:1px solid #2a3558;border-radius:12px;padding:16px}h1{font-size:18px;margin:0 0 6px}p{margin:0 0 14px;color:#aab3d0}pre{margin:0;white-space:pre-wrap;font:13px/1.6 ui-monospace,Consolas,monospace}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.flow{display:grid;grid-template-columns:1fr 50px 1fr 50px 1fr;align-items:center;margin-bottom:16px}
+.box{border:2px solid var(--c);border-radius:12px;padding:14px;background:#121930;min-height:150px}
+.box h2{margin:0 0 6px;font-size:15px;color:var(--c)}.box ul{margin:0;padding-left:18px;color:#c6cce2;font-size:14px}
+.wire{height:2px;background:#33406b;position:relative}.wire i{position:absolute;top:-4px;left:0;width:10px;height:10px;border-radius:50%;background:#f5a800;animation:go 1.8s linear infinite}
+.wire i:nth-child(2){animation-delay:.6s;background:#5aa9ff}.wire i:nth-child(3){animation-delay:1.2s;background:#5fd38d}
+@keyframes go{to{left:calc(100% - 10px)}}
+.code{display:grid;grid-template-columns:1fr 1fr;gap:12px}.code h3{margin:0 0 8px;font-size:14px}.same{color:#5fd38d}.diff{color:#ffc94d}
+@media(max-width:640px){.flow{grid-template-columns:1fr}.box{min-height:0}.wire{width:2px;height:34px;margin:auto}.wire i{left:-4px;top:0;animation-name:down}.code{grid-template-columns:1fr}}
+@keyframes down{to{top:calc(100% - 10px)}}
+</style>
+</head>
+<body>
+<h1>Backend बदलें और देखें कि आपके code में क्या बदलता है।</h1>
+<p>चलते हुए बिंदु traces, metrics और logs हैं। कोई monitoring tool चुनें:</p>
+<div class="bar" id="bar"></div>
+<div class="flow">
+  <section class="box" style="--c:#5aa9ff"><h2>1. आपका application</h2><ul><li>Request में लगा समय</li><li>Errors</li><li>Requests की गिनती</li></ul></section>
+  <div class="wire"><i></i><i></i><i></i></div>
+  <section class="box" style="--c:#5fd38d"><h2>2. Collector</h2><ul><li>सब कुछ लेता है</li><li>साफ़ करता है और जानकारी जोड़ता है</li><li>छाँटता है और batch बनाता है</li><li>तय करता है कि कहाँ भेजना है</li></ul></section>
+  <div class="wire"><i></i><i></i><i></i></div>
+  <section class="box" style="--c:#f5a800"><h2>3. <span id="name"></span></h2><ul><li>Data रखता है</li><li>Dashboards दिखाता है</li><li>Alerts भेजता है</li></ul></section>
+</div>
+<div class="code" aria-live="polite">
+  <div class="panel"><h3 class="same">Application code: कभी नहीं बदलता</h3><pre>span.setAttribute("app.order.items", 3);
+span.end();</pre></div>
+  <div class="panel"><h3 class="diff">Collector config: यह हिस्सा बदलता है</h3><pre id="cfg"></pre></div>
+</div>
+<script>
+const tools={Jaeger:'exporters:\n  otlp_http:\n    endpoint: http://jaeger:4318',"Grafana Tempo":'exporters:\n  otlp_http:\n    endpoint: http://tempo:4318',"कोई भी OTLP vendor":'exporters:\n  otlp_http:\n    endpoint: https://otlp.example.com\n    headers:\n      api-key: ${env:VENDOR_API_KEY}'};
+const bar=document.getElementById("bar");
+function pick(n){document.getElementById("name").textContent=n;document.getElementById("cfg").textContent=tools[n];for(const b of bar.children)b.setAttribute("aria-pressed",b.textContent===n)}
+for(const n in tools){const b=document.createElement("button");b.textContent=n;b.onclick=()=>pick(n);bar.append(b)}
+pick("Jaeger");
+</script>
+</body>
+</html>
